@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeetCode Problem Picker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-dice"></i> LeetCode Problem Picker</h1>
+            <p>Select multiple topics and difficulties to get random problems for practice</p>
+        </header>
+
+        <div class="form-container">
+            <form id="problemForm">
+                <div class="form-group">
+                    <label for="topics">Topics (select multiple):</label>
+                    <div class="multi-select-container">
+                        <div class="multi-select" id="topicsSelect">
+                            <div class="select-header" onclick="toggleDropdown('topics')">
+                                <span class="select-text">Select topics...</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="select-options" id="topicsOptions">
+                                <!-- Options will be loaded dynamically -->
+                            </div>
+                        </div>
+                        <div class="selected-items" id="selectedTopics"></div>
+                    </div>
+                    <div class="percentage-inputs" id="topicPercentages" style="display: none;">
+                        <label>Topic Percentages:</label>
+                        <div class="percentage-container" id="topicPercentageContainer"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="difficulties">Difficulties (select multiple):</label>
+                    <div class="multi-select-container">
+                        <div class="multi-select" id="difficultiesSelect">
+                            <div class="select-header" onclick="toggleDropdown('difficulties')">
+                                <span class="select-text">Select difficulties...</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="select-options" id="difficultiesOptions">
+                                <div class="option" data-value="EASY" onclick="selectOption('difficulties', 'EASY', 'Easy')">
+                                    <span class="difficulty easy">Easy</span>
+                                </div>
+                                <div class="option" data-value="MEDIUM" onclick="selectOption('difficulties', 'MEDIUM', 'Medium')">
+                                    <span class="difficulty medium">Medium</span>
+                                </div>
+                                <div class="option" data-value="HARD" onclick="selectOption('difficulties', 'HARD', 'Hard')">
+                                    <span class="difficulty hard">Hard</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="selected-items" id="selectedDifficulties"></div>
+                    </div>
+                    <div class="percentage-inputs" id="difficultyPercentages" style="display: none;">
+                        <label>Difficulty Percentages:</label>
+                        <div class="percentage-container" id="difficultyPercentageContainer"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="count">Number of problems:</label>
+                    <input type="number" id="count" name="count" min="1" max="10" value="1" class="number-input">
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="includePaid" name="include_paid">
+                        <span class="checkmark"></span>
+                        Include paid problems
+                    </label>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="revealTags" name="reveal_tags">
+                        <span class="checkmark"></span>
+                        Reveal tags in results
+                    </label>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-search"></i> Find Problems
+                </button>
+            </form>
+        </div>
+
+        <div class="results-container" id="resultsContainer" style="display: none;">
+            <h2>Found Problems</h2>
+            <div class="results-info" id="resultsInfo"></div>
+            <div class="action-buttons">
+                <button class="random-select-btn" id="randomSelectBtn" onclick="selectRandomProblem()">
+                    <i class="fas fa-dice"></i> Select Randomly
+                </button>
+            </div>
+            <div class="problems-list" id="problemsList"></div>
+        </div>
+
+        <div class="selected-problem-container" id="selectedProblemContainer" style="display: none;">
+            <h2>Your Random Problem</h2>
+            <div class="selected-problem" id="selectedProblem"></div>
+            <div class="action-buttons">
+                <button class="new-selection-btn" id="newSelectionBtn" onclick="selectNewRandomProblem()">
+                    <i class="fas fa-redo"></i> Select Another
+                </button>
+                <button class="back-to-list-btn" id="backToListBtn" onclick="showAllProblems()">
+                    <i class="fas fa-list"></i> Back to All Problems
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Fetching problems...</p>
+        </div>
+
+        <div class="error" id="error" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="errorMessage"></span>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
