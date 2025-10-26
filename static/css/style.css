@@ -149,6 +149,33 @@ header p {
     display: block;
 }
 
+.percentage-help {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 10px;
+    font-style: italic;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.checkbox-container input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.checkbox-container label {
+    font-weight: 600;
+    color: #555;
+    cursor: pointer;
+    margin-bottom: 0;
+}
+
 .percentage-container {
     display: flex;
     flex-direction: column;
@@ -197,6 +224,11 @@ header p {
 .percentage-total.invalid {
     background: #f8d7da;
     color: #721c24;
+}
+
+.percentage-total.optional {
+    background: #fff3cd;
+    color: #856404;
 }
 
 .selected-item {

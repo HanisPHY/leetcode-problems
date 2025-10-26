@@ -59,8 +59,12 @@
                         <div class="selected-items" id="selectedDifficulties"></div>
                     </div>
                     <div class="percentage-inputs" id="difficultyPercentages" style="display: none;">
-                        <label>Difficulty Percentages:</label>
-                        <div class="percentage-container" id="difficultyPercentageContainer"></div>
+                        <div class="checkbox-container">
+                            <input type="checkbox" id="useDifficultyPercentages" onchange="toggleDifficultyPercentages()">
+                            <label for="useDifficultyPercentages">Use difficulty percentages</label>
+                        </div>
+                        <div class="percentage-help">Check the box above to filter by percentages, or leave unchecked to get all problems from selected difficulties</div>
+                        <div class="percentage-container" id="difficultyPercentageContainer" style="display: none;"></div>
                     </div>
                 </div>
 

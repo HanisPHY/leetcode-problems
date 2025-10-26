@@ -144,6 +144,55 @@ function updateSelectedItems(type) {
     updatePercentageInputs(type);
 }
 
+// Toggle difficulty percentages based on checkbox
+function toggleDifficultyPercentages() {
+    const checkbox = document.getElementById('useDifficultyPercentages');
+    const percentageContainer = document.getElementById('difficultyPercentageContainer');
+    
+    if (checkbox.checked) {
+        percentageContainer.style.display = 'block';
+        // Create percentage inputs if they don't exist
+        if (percentageContainer.children.length === 0) {
+            createDifficultyPercentageInputs();
+        }
+    } else {
+        percentageContainer.style.display = 'none';
+    }
+}
+
+// Create difficulty percentage inputs
+function createDifficultyPercentageInputs() {
+    const percentageContainer = document.getElementById('difficultyPercentageContainer');
+    percentageContainer.innerHTML = '';
+    
+    selectedDifficulties.forEach(item => {
+        const percentageItem = document.createElement('div');
+        percentageItem.className = 'percentage-item';
+        
+        const label = document.createElement('label');
+        label.textContent = item.label;
+        
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.max = '100';
+        input.value = Math.round(100 / selectedDifficulties.length);
+        input.onchange = () => updatePercentageTotal('difficulties');
+        
+        percentageItem.appendChild(label);
+        percentageItem.appendChild(input);
+        percentageContainer.appendChild(percentageItem);
+    });
+    
+    // Add total display
+    const totalDiv = document.createElement('div');
+    totalDiv.className = 'percentage-total';
+    totalDiv.id = 'difficultyPercentageTotal';
+    percentageContainer.appendChild(totalDiv);
+    
+    updatePercentageTotal('difficulties');
+}
+
 // Update percentage inputs
 function updatePercentageInputs(type) {
     const items = type === 'topics' ? selectedTopics : selectedDifficulties;
@@ -163,35 +212,47 @@ function updatePercentageInputs(type) {
         percentageSection.style.display = 'none';
         return;
     }
+    
     percentageSection.style.display = 'block';
-    percentageContainer.innerHTML = '';
     
-    items.forEach(item => {
-        const percentageItem = document.createElement('div');
-        percentageItem.className = 'percentage-item';
+    if (type === 'topics') {
+        // For topics, always show percentage inputs
+        percentageContainer.innerHTML = '';
         
-        const label = document.createElement('label');
-        label.textContent = item.label;
+        items.forEach(item => {
+            const percentageItem = document.createElement('div');
+            percentageItem.className = 'percentage-item';
+            
+            const label = document.createElement('label');
+            label.textContent = item.label;
+            
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.min = '0';
+            input.max = '100';
+            input.value = Math.round(100 / items.length);
+            input.onchange = () => updatePercentageTotal(type);
+            
+            percentageItem.appendChild(label);
+            percentageItem.appendChild(input);
+            percentageContainer.appendChild(percentageItem);
+        });
         
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.min = '0';
-        input.max = '100';
-        input.value = Math.round(100 / items.length);
-        input.onchange = () => updatePercentageTotal(type);
+        // Add total display
+        const totalDiv = document.createElement('div');
+        totalDiv.className = 'percentage-total';
+        totalDiv.id = `${typeName}PercentageTotal`;
+        percentageContainer.appendChild(totalDiv);
         
-        percentageItem.appendChild(label);
-        percentageItem.appendChild(input);
-        percentageContainer.appendChild(percentageItem);
-    });
-    
-    // Add total display
-    const totalDiv = document.createElement('div');
-    totalDiv.className = 'percentage-total';
-    totalDiv.id = `${typeName}PercentageTotal`;
-    percentageContainer.appendChild(totalDiv);
-    
-    updatePercentageTotal(type);
+        updatePercentageTotal(type);
+    } else {
+        // For difficulties, just show the section with checkbox
+        // The percentage inputs will be created when checkbox is checked
+        const checkbox = document.getElementById('useDifficultyPercentages');
+        if (checkbox && checkbox.checked) {
+            createDifficultyPercentageInputs();
+        }
+    }
 }
 
 // Update percentage total
@@ -207,12 +268,29 @@ function updatePercentageTotal(type) {
         total += parseInt(input.value) || 0;
     });
     
-    totalDiv.textContent = `Total: ${total}%`;
-    
-    if (total === 100) {
-        totalDiv.className = 'percentage-total valid';
+    if (type === 'difficulties') {
+        // For difficulties, show different messages based on checkbox state
+        const checkbox = document.getElementById('useDifficultyPercentages');
+        if (checkbox && checkbox.checked) {
+            if (total === 100) {
+                totalDiv.textContent = `Total: ${total}% (Will filter by percentages)`;
+                totalDiv.className = 'percentage-total valid';
+            } else {
+                totalDiv.textContent = `Total: ${total}% (Must total 100% to filter)`;
+                totalDiv.className = 'percentage-total invalid';
+            }
+        } else {
+            totalDiv.textContent = `Total: ${total}% (Will get all problems from selected difficulties)`;
+            totalDiv.className = 'percentage-total optional';
+        }
     } else {
-        totalDiv.className = 'percentage-total invalid';
+        // For topics, require 100%
+        totalDiv.textContent = `Total: ${total}%`;
+        if (total === 100) {
+            totalDiv.className = 'percentage-total valid';
+        } else {
+            totalDiv.className = 'percentage-total invalid';
+        }
     }
 }
 
@@ -262,14 +340,8 @@ async function handleFormSubmit(e) {
         }
     }
     
-    if (selectedDifficulties.length > 1) {
-        const difficultyPercentages = getPercentageValues('difficulties');
-        const difficultyTotal = Object.values(difficultyPercentages).reduce((a, b) => a + b, 0);
-        if (difficultyTotal !== 100) {
-            showError('Difficulty percentages must total 100%.');
-            return;
-        }
-    }
+    // Difficulty percentages are optional - if not set to 100%, we'll just get all problems
+    // No validation needed for difficulties
     
     // Get form data
     const includePaid = document.getElementById('includePaid').checked;
@@ -287,10 +359,25 @@ async function handleFormSubmit(e) {
             topics: selectedTopics.map(t => t.value),
             difficulties: selectedDifficulties.map(d => d.value),
             topic_percentages: selectedTopics.length > 1 ? getPercentageValues('topics') : null,
-            difficulty_percentages: selectedDifficulties.length > 1 ? getPercentageValues('difficulties') : null,
             include_paid: includePaid,
             reveal_tags: revealTags
         };
+        
+        // Only include difficulty percentages if checkbox is checked and percentages total 100%
+        if (selectedDifficulties.length > 1) {
+            const checkbox = document.getElementById('useDifficultyPercentages');
+            if (checkbox && checkbox.checked) {
+                const difficultyPercentages = getPercentageValues('difficulties');
+                const difficultyTotal = Object.values(difficultyPercentages).reduce((a, b) => a + b, 0);
+                if (difficultyTotal === 100) {
+                    requestData.difficulty_percentages = difficultyPercentages;
+                } else {
+                    showError('Difficulty percentages must total 100% when using percentage filtering.');
+                    showLoading(false);
+                    return;
+                }
+            }
+        }
         
         
         // Make API request

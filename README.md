@@ -7,6 +7,7 @@ A web application that helps you randomly select LeetCode problems based on mult
 - **Multiple Topic Selection**: Choose from 20+ algorithm topics (two-pointers, dynamic programming, graphs, etc.)
 - **Multiple Difficulty Selection**: Select Easy, Medium, Hard, or any combination
 - **Percentage-Based Filtering**: Set custom percentages for topics and difficulties (e.g., 30% backtracking, 70% array)
+- **Optional Difficulty Percentages**: Use a checkbox to enable/disable difficulty percentage filtering - unchecked gets all problems from selected difficulties
 - **Two-Step Selection Process**: 
   1. Find and display all matching problems
   2. Click "Select Randomly" to pick one problem
@@ -34,11 +35,12 @@ python app.py
 ### Web Interface
 1. Select one or more topics from the dropdown
 2. Select one or more difficulty levels
-3. If you selected multiple topics/difficulties, set percentage distributions (must total 100%)
-4. Optionally include paid problems and reveal tags
-5. Click "Find Problems" to see all matching problems
-6. Click "Select Randomly" to pick one problem from the list
-7. Use "Select Another" to get a different random problem, or "Back to All Problems" to see the full list again
+3. If you selected multiple topics, set percentage distributions (must total 100%)
+4. If you selected multiple difficulties, check the "Use difficulty percentages" box to filter by percentages, or leave unchecked to get all problems
+5. Optionally include paid problems and reveal tags
+6. Click "Find Problems" to see all matching problems
+7. Click "Select Randomly" to pick one problem from the list
+8. Use "Select Another" to get a different random problem, or "Back to All Problems" to see the full list again
 
 ### Command Line (Original)
 You can still use the original command-line interface:
